@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Check, FileText, ShieldCheck } from "lucide-react";
 import CheckoutModal from "@/components/CheckoutModal";
-import { DISPUTESHIELD_PRICING, getUsdEstimate, type DisputeShieldPlanId } from "@/lib/disputeshield-pricing";
+import { DISPUTESHIELD_PRICING, type DisputeShieldPlanId } from "@/lib/disputeshield-pricing";
 
 export default function DisputeShieldPage() {
   const [checkout, setCheckout] = useState<DisputeShieldPlanId | null>(null);
@@ -252,7 +252,7 @@ export default function DisputeShieldPage() {
           <h1 className="mt-7 max-w-5xl text-5xl font-semibold leading-[1.02] tracking-[-0.05em] md:text-7xl">Turn chargeback evidence into a clearer rebuttal draft.</h1>
           <p className="mt-6 max-w-2xl text-base leading-7 text-[#8E8E93] md:text-lg">Manually enter order, payment, delivery, and policy details. DisputeShield assembles them into a structured six-page PDF for you to review and complete.</p>
           <p className="mt-5 max-w-3xl border-l border-[#10B981]/50 pl-4 text-sm leading-6 text-[#C9C9CE]">
-            Founding subscription: approximately US$400 every six months, with no percentage of recovered disputes. The PDF is a draft, not a network-compliance guarantee or a promise of winning.
+            Founding subscription: US${DISPUTESHIELD_PRICING.founder.amountUsd} every six months, with no percentage of recovered disputes. The PDF is a draft, not a network-compliance guarantee or a promise of winning.
           </p>
         </div>
       </section>
@@ -461,7 +461,7 @@ export default function DisputeShieldPage() {
                       <span className="font-mono text-[9px] text-[#8E8E93]">{remaining === null ? "10 TOTAL" : `${remaining} LEFT`}</span>
                     )}
                   </div>
-                  <p className="mt-5 font-mono text-3xl">Approx. US${getUsdEstimate(plan.amountGhs)}</p>
+                  <p className="mt-5 font-mono text-3xl">US${plan.amountUsd}</p>
                   <p className="mt-2 text-sm text-[#8E8E93]">{plan.intervalLabel}</p>
                   <p className="mt-4 min-h-12 text-xs leading-5 text-[#B3B3B8]">{plan.description}</p>
                   <button

@@ -22,7 +22,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-lg font-semibold text-[#FAFAFA]">Subscriptions, payment, and cancellation</h2>
             <p className="mt-2">
-              DisputeShield subscription prices are shown in US dollars as estimates. Paystack confirms the final charge before payment, and your bank or payment provider may apply currency conversion or fees. The Founder subscription is limited to ten paid or actively reserved subscriptions.
+              DisputeShield subscription prices are displayed in US dollars: Founder is US$399 every six months, Standard is US$499 every six months, and Monthly is US$99 each month. Paystack confirms the final charge before payment, and your bank or payment provider may apply currency conversion or fees. The Founder subscription is limited to ten paid or actively reserved subscriptions.
             </p>
             <p className="mt-2">
               Subscriptions renew automatically until cancelled. Use the cancellation control on the DisputeShield page after activating your access key; cancellation stops future renewal, and access remains available through the paid-through date. Cancellation itself does not issue a refund. Contact <a className="text-[#10B981] hover:underline" href="https://x.com/_drydock" target="_blank" rel="noopener noreferrer">@_drydock on X</a> with refund questions or requests.

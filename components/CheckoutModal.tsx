@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
-import { DISPUTESHIELD_PRICING, getUsdEstimate, type DisputeShieldPlanId } from "@/lib/disputeshield-pricing";
+import { DISPUTESHIELD_PRICING, type DisputeShieldPlanId } from "@/lib/disputeshield-pricing";
 
 type CheckoutModalProps = {
   open: boolean;
@@ -58,7 +58,7 @@ export default function CheckoutModal({ open, onClose, plan: planId, remaining }
         </div>
 
         <div className="mt-6 rounded-lg border border-[#222226] bg-[#09090B] p-4">
-          <p className="text-sm font-semibold">{plan.name} · Approx. US${getUsdEstimate(plan.amountGhs)} {plan.intervalLabel}</p>
+          <p className="text-sm font-semibold">{plan.name} · US${plan.amountUsd} {plan.intervalLabel}</p>
           <p className="mt-1 text-xs text-[#8E8E93]">Paystack confirms the final charge before payment. Your bank or payment provider may apply currency conversion or fees.</p>
           <p className="mt-3 text-xs leading-5 text-[#B3B3B8]">
             This is a recurring subscription. You can cancel renewal after checkout; access continues through the period you have paid for.

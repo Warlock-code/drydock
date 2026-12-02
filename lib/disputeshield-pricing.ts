@@ -1,8 +1,7 @@
-export const USD_ESTIMATE_GHS_RATE = 12;
-
 export const DISPUTESHIELD_PRICING = {
   founder: {
     name: "Founder",
+    amountUsd: 399,
     amountGhs: 4800,
     interval: "biannually",
     intervalLabel: "every 6 months",
@@ -12,6 +11,7 @@ export const DISPUTESHIELD_PRICING = {
   },
   standard: {
     name: "Standard",
+    amountUsd: 499,
     amountGhs: 5900,
     interval: "biannually",
     intervalLabel: "every 6 months",
@@ -21,6 +21,7 @@ export const DISPUTESHIELD_PRICING = {
   },
   monthly: {
     name: "Monthly",
+    amountUsd: 99,
     amountGhs: 1200,
     interval: "monthly",
     intervalLabel: "monthly",
@@ -31,7 +32,3 @@ export const DISPUTESHIELD_PRICING = {
 } as const;
 
 export type DisputeShieldPlanId = keyof typeof DISPUTESHIELD_PRICING;
-
-export function getUsdEstimate(amountGhs: number) {
-  return Math.round(amountGhs / USD_ESTIMATE_GHS_RATE);
-}
