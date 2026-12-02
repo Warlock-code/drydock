@@ -6,7 +6,8 @@ type ProblemRequest = {
   id: number;
   branch: string;
   problem: string;
-  monthlyBudget: string;
+  willingness_to_pay?: string;
+  monthlyBudget?: string;
   urgency: string;
   details: string;
   email: string;
@@ -82,12 +83,12 @@ export default async function AdminRequestsPage({
             {requests.map((request) => (
               <article key={request.id} className="rounded-xl border border-[#222226] bg-[#111113] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="font-mono text-[10px] text-[#10B981]">{request.status} // {request.branch}</p>
+                  <p className="font-mono text-[10px] text-[#10B981]">{request.status} {"//"} {request.branch}</p>
                   <p className="font-mono text-[9px] text-[#8E8E93]">{new Date(request.created_at).toLocaleString()}</p>
                 </div>
                 <p className="mt-4 text-sm leading-6">{request.problem}</p>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#8E8E93]">
-                  <span>Budget: {request.monthlyBudget}</span>
+                  <span>Willingness to pay: {request.willingness_to_pay || request.monthlyBudget || "Not specified"}</span>
                   <span>Urgency: {request.urgency}</span>
                   <span>Email: {request.email}</span>
                 </div>

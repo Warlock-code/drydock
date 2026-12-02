@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Drydock
 
-## Getting Started
+Drydock is an independent software studio for focused tools that solve expensive, repetitive business problems. DisputeShield is the first live product.
 
-First, run the development server:
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `.env.example` to `.env.local` and set the server-side Supabase URL, service-role key, and admin password. Keep the service-role key private; never rename it with a `NEXT_PUBLIC_` prefix or commit real credentials.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Problem requests
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Visitors can propose a problem at `/problem-requests`. Requests are validated by the `/api/problem-requests` route and inserted into the `public.problem_requests` Supabase table. Apply [`supabase/migrations/20261202140000_problem_requests.sql`](./supabase/migrations/20261202140000_problem_requests.sql) to the Supabase project before enabling submissions. The private request inbox is at `/admin/requests`.
 
-## Learn More
+The database insert uses the service-role key on the server only. If Supabase is not configured or rejects an insert, the form reports that it could not save the request instead of showing a false success.
 
-To learn more about Next.js, take a look at the following resources:
+## Adding products
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The homepage portfolio and `/offers` are generated from [`lib/catalog.ts`](./lib/catalog.ts). Add new products there with a unique slug and status, then create the matching product page under `app/tools/<slug>/page.tsx`. Keep products marked `QUEUED` until they are actually available; queued concepts are shown as discovery work, not as live offers.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Checks
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint
+npm run build
+```

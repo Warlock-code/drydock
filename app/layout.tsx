@@ -4,8 +4,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "Drydock — Software for boring, expensive problems",
-  description: "A B2B software studio building single-purpose tools for operational cash leaks.",
+  title: "Drydock Studio — Focused software for expensive business problems",
+  description: "An independent software studio building focused tools for expensive, repetitive business problems.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -21,12 +21,12 @@ export default function Navbar() {
         </Link>
 
         <div className="hidden items-center gap-7 md:flex">
-          <Link className="nav-link" href="/#thesis">Manifesto</Link>
-          <Link className="nav-link" href="/offers">Offers</Link>
+          <Link className="nav-link" href="/#method">Studio</Link>
+          <Link className="nav-link" href="/offers">Tools</Link>
         </div>
 
-        <Link href="/offers" className="hidden h-9 items-center gap-2 rounded-lg border border-[#333338] bg-[#FAFAFA] px-4 text-sm font-semibold text-[#09090B] transition hover:bg-white md:flex">
-          Explore Offers <ArrowUpRight size={15} strokeWidth={1.5} />
+        <Link href="/problem-requests" className="hidden h-9 items-center gap-2 rounded-lg border border-[#333338] bg-[#FAFAFA] px-4 text-sm font-semibold text-[#09090B] transition hover:bg-white md:flex">
+          Propose a tool <ArrowUpRight size={15} strokeWidth={1.5} />
         </Link>
 
         <button
@@ -46,8 +46,9 @@ export default function Navbar() {
           <div className="absolute left-0 top-16 w-full border-b border-[#222226] bg-[#09090B] p-5 md:hidden">
             <div className="flex flex-col gap-1">
               {[
-                ["Manifesto", "/#thesis"],
-                ["Offers", "/offers"],
+                ["Studio", "/#method"],
+                ["Tools", "/offers"],
+                ["Propose a tool", "/problem-requests"],
               ].map(([label, href]) => (
                 <Link key={href} href={href} onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-sm text-[#FAFAFA] hover:bg-[#111113]">
                   {label}

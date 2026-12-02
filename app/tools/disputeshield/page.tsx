@@ -194,6 +194,36 @@ export default function DisputeShieldPage() {
         </div>
       </section>
 
+      <section id="sample-dossier" className="border-b border-[#222226] bg-[#09090B]">
+        <div className="mx-auto max-w-7xl px-5 py-14 md:px-8 md:py-16">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div className="max-w-2xl">
+              <p className="font-mono text-[10px] tracking-[0.14em] text-[#10B981]">PRODUCT PREVIEW // SYNTHETIC SAMPLE DATA</p>
+              <h2 className="mt-3 text-2xl font-semibold tracking-tight md:text-3xl">See the dossier before you use the generator.</h2>
+              <p className="mt-3 text-sm leading-6 text-[#8E8E93]">
+                This example shows the six-page format. Its order, merchant, and evidence are illustrative; real outcomes depend on the merchant’s records and the issuer’s review.
+              </p>
+            </div>
+            <a
+              href="/disputeshield-sample-dossier.pdf"
+              download
+              className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-[#333338] px-4 text-sm font-medium transition hover:border-[#55555D]"
+            >
+              Download sample PDF
+            </a>
+          </div>
+          <iframe
+            title="Preview of the six-page DisputeShield sample dossier"
+            src="/disputeshield-sample-dossier.pdf#view=FitH"
+            className="mt-7 h-[520px] w-full rounded-xl border border-[#333338] bg-white md:h-[760px]"
+            loading="lazy"
+          />
+          <p className="mt-3 text-xs leading-5 text-[#77777F]">
+            DisputeShield assembles a document from the details provided; review and verify all evidence before submitting it to a bank.
+          </p>
+        </div>
+      </section>
+
       <section className="border-b border-[#222226]">
         <div className="mx-auto max-w-7xl px-5 py-16 md:px-8">
           <p className="font-mono text-[10px] tracking-[0.14em] text-[#8E8E93]">PROBLEM / SOLUTION</p>
