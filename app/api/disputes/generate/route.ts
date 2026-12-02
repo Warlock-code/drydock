@@ -2,7 +2,7 @@ import { PDFDocument, PDFFont, StandardFonts, rgb } from "pdf-lib";
 import { NextResponse } from "next/server";
 
 type DisputePayload = {
-  accessKey?: string;
+  accessKey: string;
   storeName: string;
   orderId: string;
   transactionAmount: string;
@@ -15,18 +15,20 @@ type DisputePayload = {
   policySummary: string;
 };
 
-const requiredFields: (keyof DisputePayload)[] = [
-  "storeName",
-  "orderId",
-  "transactionAmount",
-  "disputeReason",
-  "customerEmail",
-  "ipAddress",
-  "avsCvcMatch",
-  "carrierAndTracking",
-  "deliveryStatus",
-  "policySummary",
-];
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function requiredText(body: Record<string, unknown>, field: string, maximumLength: number) {
+  const value = body[field];
+  if (typeof value !== "string" || !value.trim()) {
+    throw new Error(`Missing or invalid required field: ${field}.`);
+  }
+  if (value.trim().length > maximumLength) {
+    throw new Error(`${field} must be ${maximumLength} characters or fewer.`);
+  }
+  return value.trim();
+}
 
 function safeText(value: string) {
   return value
@@ -43,13 +45,27 @@ function wrapText(text: string, font: PDFFont | null, size: number, maxWidth: nu
   const lines: string[] = [];
   let line = "";
 
-  for (const word of words) {
-    const candidate = line ? `${line} ${word}` : word;
-    if (font.widthOfTextAtSize(candidate, size) <= maxWidth) {
-      line = candidate;
-    } else {
-      if (line) lines.push(line);
-      line = word;
+  for (const rawWord of words) {
+    const segments: string[] = [];
+    let segment = "";
+    for (const character of rawWord) {
+      if (segment && font.widthOfTextAtSize(`${segment}${character}`, size) > maxWidth) {
+        segments.push(segment);
+        segment = character;
+      } else {
+        segment += character;
+      }
+    }
+    if (segment) segments.push(segment);
+
+    for (const word of segments) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (font.widthOfTextAtSize(candidate, size) <= maxWidth) {
+        line = candidate;
+      } else {
+        if (line) lines.push(line);
+        line = word;
+      }
     }
   }
   if (line) lines.push(line);
@@ -57,58 +73,85 @@ function wrapText(text: string, font: PDFFont | null, size: number, maxWidth: nu
 }
 
 export async function POST(request: Request) {
-  let payload: DisputePayload & { accessKey?: string };
+  let body: unknown;
 
   try {
-    payload = (await request.json()) as DisputePayload;
+    body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  for (const field of requiredFields) {
-    if (!payload[field] || typeof payload[field] !== "string") {
-      return NextResponse.json({ error: `Missing required field: ${field}` }, { status: 400 });
-    }
+  if (!isRecord(body)) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  if (typeof payload.accessKey === "string" && payload.accessKey.trim()) {
-    const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/^["']|["']$/g, "").replace(/\/+$/, "");
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim().replace(/^["']|["']$/g, "");
+  const accessKey = typeof body.accessKey === "string" ? body.accessKey.trim().toUpperCase() : "";
+  if (!accessKey) {
+    return NextResponse.json({ error: "An active DisputeShield subscription key is required." }, { status: 401 });
+  }
 
-    if (!supabaseUrl || !supabaseKey) {
-      return NextResponse.json({ error: "Access verification is not configured." }, { status: 503 });
-    }
+  let payload: DisputePayload;
+  try {
+    payload = {
+      accessKey,
+      storeName: requiredText(body, "storeName", 60),
+      orderId: requiredText(body, "orderId", 40),
+      transactionAmount: requiredText(body, "transactionAmount", 30),
+      disputeReason: requiredText(body, "disputeReason", 80),
+      customerEmail: requiredText(body, "customerEmail", 254),
+      ipAddress: requiredText(body, "ipAddress", 64),
+      avsCvcMatch: requiredText(body, "avsCvcMatch", 60),
+      carrierAndTracking: requiredText(body, "carrierAndTracking", 60),
+      deliveryStatus: requiredText(body, "deliveryStatus", 100),
+      policySummary: requiredText(body, "policySummary", 400),
+    };
+  } catch (error) {
+    return NextResponse.json({
+      error: error instanceof Error ? error.message : "Invalid dossier details.",
+    }, { status: 400 });
+  }
 
-    const keyCode = payload.accessKey.trim().toUpperCase();
-    try {
-      const response = await fetch(
-        `${supabaseUrl}/rest/v1/access_keys?select=key_code,status,expires_at&key_code=eq.${encodeURIComponent(keyCode)}&limit=1`,
-        {
-          headers: {
-            apikey: supabaseKey,
-            Authorization: `Bearer ${supabaseKey}`,
-          },
-          cache: "no-store",
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.customerEmail)) {
+    return NextResponse.json({ error: "Enter a valid customer email address." }, { status: 400 });
+  }
+
+  const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/^["']|["']$/g, "").replace(/\/+$/, "");
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim().replace(/^["']|["']$/g, "");
+
+  if (!supabaseUrl || !supabaseKey) {
+    return NextResponse.json({ error: "Access verification is not configured." }, { status: 503 });
+  }
+
+  try {
+    const response = await fetch(
+      `${supabaseUrl}/rest/v1/access_keys?select=key_code,status,expires_at&key_code=eq.${encodeURIComponent(accessKey)}&limit=1`,
+      {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
         },
-      );
+        cache: "no-store",
+      },
+    );
 
-      if (!response.ok) {
-        return NextResponse.json({ error: "Unable to verify access key." }, { status: 503 });
-      }
-
-      const rows = (await response.json()) as Array<{ key_code: string; status: string; expires_at: string | null }>;
-      const row = rows[0];
-      if (
-        !row ||
-        row.status !== "active" ||
-        !row.expires_at ||
-        new Date(row.expires_at) <= new Date()
-      ) {
-        return NextResponse.json({ error: "Invalid or expired access key." }, { status: 403 });
-      }
-    } catch {
+    if (!response.ok) {
+      console.error("DisputeShield generation key check failed:", response.status, await response.text());
       return NextResponse.json({ error: "Unable to verify access key." }, { status: 503 });
     }
+
+    const rows = (await response.json()) as Array<{ key_code: string; status: string; expires_at: string | null }>;
+    const row = rows[0];
+    if (
+      !row ||
+      row.status !== "active" ||
+      !row.expires_at ||
+      new Date(row.expires_at) <= new Date()
+    ) {
+      return NextResponse.json({ error: "Invalid or expired access key." }, { status: 403 });
+    }
+  } catch (error) {
+    console.error("DisputeShield generation key check failed:", error);
+    return NextResponse.json({ error: "Unable to verify access key." }, { status: 503 });
   }
 
   const pdf = await PDFDocument.create();
@@ -149,7 +192,7 @@ export async function POST(request: Request) {
 
   function footer(page: ReturnType<typeof pdf.addPage>) {
     const index = pages.indexOf(page) + 1;
-    page.drawText(`CONFIDENTIAL // ORDER ${safeText(payload.orderId)}`, { x: margin, y: 28, size: 7, font: mono, color: rgb(0.45, 0.45, 0.48) });
+    page.drawText(`MERCHANT REVIEW DRAFT // ORDER ${safeText(payload.orderId)}`, { x: margin, y: 28, size: 7, font: mono, color: rgb(0.45, 0.45, 0.48) });
     page.drawText(`${index} / ${pages.length || 6}`, { x: pageWidth - margin - 34, y: 28, size: 7, font: mono, color: rgb(0.45, 0.45, 0.48) });
   }
 
@@ -172,8 +215,8 @@ export async function POST(request: Request) {
   const cover = addPage();
   cover.drawRectangle({ x: 0, y: 0, width: pageWidth, height: pageHeight, color: rgb(0.035, 0.035, 0.04) });
   cover.drawText("DISPUTESHIELD", { x: margin, y: 700, size: 12, font: bold, color: rgb(1, 1, 1) });
-  cover.drawText("CHARGEBACK REBUTTAL DOSSIER", { x: margin, y: 620, size: 24, font: bold, color: rgb(1, 1, 1) });
-  cover.drawText("VISA / MASTERCARD NETWORK RESPONSE", { x: margin, y: 592, size: 10, font: mono, color: rgb(0.55, 0.55, 0.58) });
+  cover.drawText("CHARGEBACK EVIDENCE SUMMARY", { x: margin, y: 620, size: 24, font: bold, color: rgb(1, 1, 1) });
+  cover.drawText("MERCHANT REVIEW DRAFT // NOT AN ISSUER SUBMISSION", { x: margin, y: 592, size: 10, font: mono, color: rgb(0.55, 0.55, 0.58) });
   cover.drawLine({ start: { x: margin, y: 555 }, end: { x: pageWidth - margin, y: 555 }, thickness: 1, color: rgb(0.25, 0.25, 0.27) });
   cover.drawText("MERCHANT", { x: margin, y: 510, size: 8, font: mono, color: rgb(0.55, 0.55, 0.58) });
   cover.drawText(safeText(payload.storeName), { x: margin, y: 486, size: 16, font: bold, color: rgb(1, 1, 1) });
@@ -187,7 +230,7 @@ export async function POST(request: Request) {
   const summary = addPage();
   header(summary, "01 // Executive Summary");
   summary.drawText("Rebuttal Position", { x: margin, y: 665, size: 20, font: bold, color: rgb(0.12, 0.12, 0.14) });
-  let y = drawParagraph(summary, `This dossier addresses the ${payload.disputeReason} dispute for order ${payload.orderId}. It consolidates the transaction, fulfillment, customer, and merchant policy evidence available for the issuer and acquirer review.`, margin, 630, pageWidth - margin * 2, 11, regular, 17);
+  let y = drawParagraph(summary, `This draft organizes merchant-provided details for the ${payload.disputeReason} dispute on order ${payload.orderId}. Verify every statement against original records and the applicable issuer requirements before submission.`, margin, 630, pageWidth - margin * 2, 11, regular, 17);
   y -= 24;
   summary.drawText("Core evidence", { x: margin, y, size: 12, font: bold, color: rgb(0.12, 0.12, 0.14) });
   y -= 32;
@@ -231,8 +274,8 @@ export async function POST(request: Request) {
   y = drawLabelValue(policy, "Dispute Reason", payload.disputeReason, y); y -= 42;
   policy.drawText("Policy summary", { x: margin, y, size: 8, font: bold, color: rgb(0.42, 0.42, 0.46) });
   drawParagraph(policy, payload.policySummary, margin, y - 22, pageWidth - margin * 2, 10, regular, 16);
-  policy.drawText("Recommended issuer response", { x: margin, y: 390, size: 12, font: bold, color: rgb(0.12, 0.12, 0.14) });
-  drawParagraph(policy, "The documentary evidence should be reviewed in conjunction with the applicable Visa or Mastercard reason-code requirements. The rebuttal should demonstrate that the charge was authorized, the purchase was fulfilled, and the merchant followed its published terms.", margin, 360, pageWidth - margin * 2, 10, regular, 16);
+  policy.drawText("Review notes", { x: margin, y: 390, size: 12, font: bold, color: rgb(0.12, 0.12, 0.14) });
+  drawParagraph(policy, "Compare this summary with the applicable reason code and current issuer requirements. Attach the original records that support each statement; this draft does not validate network compliance or predict an outcome.", margin, 360, pageWidth - margin * 2, 10, regular, 16);
 
   // Page 6: Evidence checklist
   const checklist = addPage();
@@ -254,7 +297,7 @@ export async function POST(request: Request) {
   }
   checklist.drawLine({ start: { x: margin, y: 340 }, end: { x: pageWidth - margin, y: 340 }, thickness: 1, color: rgb(0.86, 0.86, 0.88) });
   checklist.drawText("Certification", { x: margin, y: 315, size: 12, font: bold, color: rgb(0.12, 0.12, 0.14) });
-  drawParagraph(checklist, "This dossier is a document-assembly aid and not legal or financial advice. The submitting merchant is responsible for verifying all evidence and compliance with applicable network rules before filing.", margin, 285, pageWidth - margin * 2, 9, regular, 14);
+  drawParagraph(checklist, "This document is an evidence-organization aid, not legal or financial advice, an issuer submission, or a guarantee of compliance or dispute outcome. The merchant must verify every detail and submit the final response through the applicable processor or issuer.", margin, 285, pageWidth - margin * 2, 9, regular, 14);
 
   for (const page of pages) footer(page);
 

@@ -14,6 +14,8 @@ export default function Footer() {
           <Link href="/offers" className="text-xs text-[#8E8E93] transition hover:text-[#FAFAFA]">Tools</Link>
           <Link href="/problem-requests" className="text-xs text-[#8E8E93] transition hover:text-[#FAFAFA]">Suggest a tool</Link>
           <Link href="/tools/disputeshield" className="text-xs text-[#8E8E93] transition hover:text-[#FAFAFA]">DisputeShield</Link>
+          <Link href="/privacy" className="text-xs text-[#8E8E93] transition hover:text-[#FAFAFA]">Privacy</Link>
+          <Link href="/terms" className="text-xs text-[#8E8E93] transition hover:text-[#FAFAFA]">Terms</Link>
           <Link href="https://x.com/xfd_obama" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-xs text-[#8E8E93] transition hover:text-[#FAFAFA]">
             @xfd_obama <ExternalLink size={12} strokeWidth={1.5} />
           </Link>

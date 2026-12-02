@@ -1,22 +1,41 @@
 import { NextResponse } from "next/server";
+import { supabaseRest } from "@/lib/paystack-server";
 
-type AccessKeyRow = {
-  key_code: string;
-  status: "issued" | "active" | "revoked";
-  activated_at: string | null;
+type ActivationResult = {
+  valid: boolean;
+  error: string | null;
+  key_code: string | null;
   expires_at: string | null;
 };
 
+type AccessMetadata = {
+  tier: string | null;
+  payment_provider: string | null;
+  paystack_order_reference: string | null;
+};
+
+type PaystackOrderStatus = {
+  status: string;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export async function POST(request: Request) {
-  let payload: { keyCode?: string };
+  let payload: unknown;
   try {
-    payload = (await request.json()) as { keyCode?: string };
+    payload = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
-  const keyCode = payload.keyCode?.trim().toUpperCase();
-  if (!keyCode) {
+  if (!isRecord(payload)) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+
+  const keyCode = typeof payload.keyCode === "string" ? payload.keyCode.trim().toUpperCase() : "";
+  if (!keyCode || keyCode.length > 128) {
     return NextResponse.json({ error: "Access key is required" }, { status: 400 });
   }
 
@@ -26,88 +45,57 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Access key verification is not configured" }, { status: 503 });
   }
 
-  const headers = {
-    apikey: supabaseKey,
-    Authorization: `Bearer ${supabaseKey}`,
-  };
-
   try {
-    const lookup = await fetch(
-      `${supabaseUrl}/rest/v1/access_keys?select=key_code,status,activated_at,expires_at&key_code=eq.${encodeURIComponent(keyCode)}&limit=1`,
-      { headers, cache: "no-store" },
-    );
-    if (!lookup.ok) {
+    const response = await fetch(`${supabaseUrl}/rest/v1/rpc/activate_disputeshield_key`, {
+      method: "POST",
+      headers: {
+        apikey: supabaseKey,
+        Authorization: `Bearer ${supabaseKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ p_key_code: keyCode }),
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      console.error("DisputeShield key activation RPC failed:", response.status, await response.text());
       return NextResponse.json({ error: "Unable to verify access key" }, { status: 503 });
     }
 
-    const rows = (await lookup.json()) as AccessKeyRow[];
-    const row = rows[0];
-    if (!row || row.status === "revoked") {
-      return NextResponse.json({ error: "Invalid or revoked access key" }, { status: 404 });
+    const results = (await response.json()) as ActivationResult[];
+    const result = results[0];
+    if (!result) {
+      return NextResponse.json({ error: "Access key verification returned no result" }, { status: 503 });
     }
 
-    if (row.status === "active") {
-      if (!row.expires_at || new Date(row.expires_at) <= new Date()) {
-        return NextResponse.json({ error: "This 6-month access key has expired" }, { status: 403 });
-      }
-      return NextResponse.json({
-        valid: true,
-        keyCode: row.key_code,
-        expiresAt: row.expires_at,
-      });
+    if (!result.valid || !result.key_code || !result.expires_at) {
+      const error = result.error || "Invalid or revoked access key";
+      const status = error.includes("expired") || error.includes("All 10") ? 403 : 404;
+      return NextResponse.json({ error }, { status });
     }
 
-    if (row.status !== "issued") {
-      return NextResponse.json({ error: "Invalid or revoked access key" }, { status: 404 });
-    }
-
-    if (keyCode !== "DRYDOCK-6M-FOUNDER") {
-      const now = new Date().toISOString();
-      const countResponse = await fetch(
-        `${supabaseUrl}/rest/v1/access_keys?select=key_code&status=eq.active&expires_at=gt.${encodeURIComponent(now)}&key_code=neq.DRYDOCK-6M-FOUNDER`,
-        { headers, cache: "no-store" },
-      );
-      if (!countResponse.ok) {
-        return NextResponse.json({ error: "Unable to verify founding pass availability" }, { status: 503 });
-      }
-      const activeRows = (await countResponse.json()) as Array<{ key_code: string }>;
-      if (activeRows.length >= 10) {
-        return NextResponse.json({ error: "All 10 founding spots have been activated" }, { status: 403 });
-      }
-    }
-
-    const activatedAt = new Date();
-    const expiresAt = new Date(activatedAt.getTime() + 180 * 24 * 60 * 60 * 1000);
-    const update = await fetch(
-      `${supabaseUrl}/rest/v1/access_keys?key_code=eq.${encodeURIComponent(row.key_code)}`,
-      {
-        method: "PATCH",
-        headers: {
-          ...headers,
-          "Content-Type": "application/json",
-          Prefer: "return=representation",
-        },
-        body: JSON.stringify({
-          status: "active",
-          activated_at: activatedAt.toISOString(),
-          expires_at: expiresAt.toISOString(),
-        }),
-        cache: "no-store",
-      },
+    const accessRows = await supabaseRest<AccessMetadata[]>(
+      `access_keys?select=tier,payment_provider,paystack_order_reference&key_code=eq.${encodeURIComponent(result.key_code)}&limit=1`,
     );
-
-    if (!update.ok) {
-      return NextResponse.json({ error: "Unable to activate access key" }, { status: 503 });
+    const access = accessRows[0];
+    let subscriptionStatus = "";
+    if (access?.payment_provider === "paystack" && access.paystack_order_reference) {
+      const orders = await supabaseRest<PaystackOrderStatus[]>(
+        `paystack_orders?select=status&reference=eq.${encodeURIComponent(access.paystack_order_reference)}&limit=1`,
+      );
+      subscriptionStatus = orders[0]?.status || "";
     }
 
-    const updatedRows = (await update.json()) as AccessKeyRow[];
-    const updated = updatedRows[0];
     return NextResponse.json({
       valid: true,
-      keyCode: row.key_code,
-      expiresAt: updated?.expires_at || expiresAt.toISOString(),
+      keyCode: result.key_code,
+      expiresAt: result.expires_at,
+      tier: access?.tier || "",
+      paymentProvider: access?.payment_provider || "",
+      subscriptionStatus,
     });
-  } catch {
+  } catch (error) {
+    console.error("DisputeShield key activation failed:", error);
     return NextResponse.json({ error: "Unable to verify access key" }, { status: 503 });
   }
 }

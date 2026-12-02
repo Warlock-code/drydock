@@ -12,6 +12,7 @@ export type Tool = {
   monthlyPrice: number;
   lifetimePrice?: number;
   sixMonthPrice?: number;
+  pricingLabel?: string;
 };
 
 export type Vertical = {
@@ -48,16 +49,17 @@ export const catalog: Vertical[] = [
         slug: "disputeshield",
         status: "SHIPPING NOW",
         tagline:
-          "Turn raw Stripe & Shopify order logs, carrier tracking, and refund policies into a Visa/Mastercard-compliant chargeback rebuttal PDF in 8 seconds.",
+          "Turn manually entered payment, delivery, and policy details into a structured six-page rebuttal draft.",
         painSolved:
-          "Merchants lose 60%+ of chargebacks because gathering IP logs, AVS/CVC checks, delivery timestamps, and policy proof takes hours.",
+          "Organize supplied order and dispute details into one review draft before responding to a chargeback.",
         highlights: [
-          "Auto-compiles IP, AVS/CVC, tracking & policy timestamps",
-          "Formatted for Stripe & Shopify dispute reason codes",
-          "Zero manual spreadsheet assembly",
+          "Six-page draft assembled from the information you enter",
+          "Synthetic sample PDF available before checkout",
+          "Review and attach original records before submitting",
         ],
-        monthlyPrice: 399,
-        sixMonthPrice: 399,
+        monthlyPrice: 100,
+        sixMonthPrice: 400,
+        pricingLabel: "FROM GHS 1,200 / MONTH",
       },
       {
         id: "02",

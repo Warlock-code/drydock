@@ -47,8 +47,7 @@ export default function OffersPage() {
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-mono text-[10px] tracking-[0.12em] text-[#10B981]">{tool.vertical.toUpperCase()} {"//"} SHIPPING NOW</span>
                   <span className="font-mono text-[10px] text-[#8E8E93]">
-                    ${tool.sixMonthPrice ?? tool.monthlyPrice}
-                    {tool.sixMonthPrice ? " / 6 MONTHS" : " / MONTH"}
+                    {tool.pricingLabel ?? `$${tool.sixMonthPrice ?? tool.monthlyPrice}${tool.sixMonthPrice ? " / 6 MONTHS" : " / MONTH"}`}
                   </span>
                 </div>
                 <h3 className="mt-6 text-2xl font-semibold">{tool.name}</h3>

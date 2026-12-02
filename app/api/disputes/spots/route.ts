@@ -1,45 +1,38 @@
 import { NextResponse } from "next/server";
+import { supabaseRpc } from "@/lib/paystack-server";
+
+type FounderSpots = {
+  total: number;
+  claimed: number;
+  remaining: number;
+}[];
 
 export async function GET() {
-  const supabaseUrl = process.env.SUPABASE_URL?.trim().replace(/^["']|["']$/g, "").replace(/\/+$/, "");
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim().replace(/^["']|["']$/g, "");
-
-  if (!supabaseUrl || !supabaseKey) {
-    return NextResponse.json({ total: 10, claimed: 0, remaining: 10 }, {
-      status: 200,
+  if (!process.env.SUPABASE_URL?.trim() || !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
+    return NextResponse.json({ error: "Founding subscription availability is not configured." }, {
+      status: 503,
       headers: { "Cache-Control": "no-store" },
     });
   }
 
   try {
-    const now = new Date().toISOString();
-    const response = await fetch(
-      `${supabaseUrl}/rest/v1/access_keys?select=key_code&status=eq.active&expires_at=gt.${encodeURIComponent(now)}&key_code=neq.DRYDOCK-6M-FOUNDER`,
-      {
-        headers: {
-          apikey: supabaseKey,
-          Authorization: `Bearer ${supabaseKey}`,
-        },
-        cache: "no-store",
-      },
-    );
-
-    if (!response.ok) {
-      return NextResponse.json({ total: 10, claimed: 0, remaining: 10 }, {
-        status: 200,
+    const rows = await supabaseRpc<FounderSpots>("get_disputeshield_founder_spots", {});
+    const spots = rows[0];
+    if (!spots || !Number.isInteger(spots.total) || !Number.isInteger(spots.remaining)) {
+      return NextResponse.json({ error: "Founding subscription availability is unavailable." }, {
+        status: 503,
         headers: { "Cache-Control": "no-store" },
       });
     }
 
-    const rows = (await response.json()) as Array<{ key_code: string }>;
-    const claimed = rows.length;
-    return NextResponse.json(
-      { total: 10, claimed, remaining: Math.max(0, 10 - claimed) },
-      { status: 200, headers: { "Cache-Control": "no-store" } },
-    );
-  } catch {
-    return NextResponse.json({ total: 10, claimed: 0, remaining: 10 }, {
+    return NextResponse.json(spots, {
       status: 200,
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch (error) {
+    console.error("DisputeShield founding subscription count failed:", error);
+    return NextResponse.json({ error: "Founding subscription availability is unavailable." }, {
+      status: 503,
       headers: { "Cache-Control": "no-store" },
     });
   }
