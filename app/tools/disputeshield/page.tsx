@@ -252,7 +252,7 @@ export default function DisputeShieldPage() {
           <h1 className="mt-7 max-w-5xl text-5xl font-semibold leading-[1.02] tracking-[-0.05em] md:text-7xl">Turn chargeback evidence into a clearer rebuttal draft.</h1>
           <p className="mt-6 max-w-2xl text-base leading-7 text-[#8E8E93] md:text-lg">Manually enter order, payment, delivery, and policy details. DisputeShield assembles them into a structured six-page PDF for you to review and complete.</p>
           <p className="mt-5 max-w-3xl border-l border-[#10B981]/50 pl-4 text-sm leading-6 text-[#C9C9CE]">
-            Founding subscription: GHS 4,800 every six months (about US$400 at GHS 12/USD), with no percentage of recovered disputes. The PDF is a draft, not a network-compliance guarantee or a promise of winning.
+            Founding subscription: approximately US$400 every six months, with no percentage of recovered disputes. The PDF is a draft, not a network-compliance guarantee or a promise of winning.
           </p>
         </div>
       </section>
@@ -447,7 +447,7 @@ export default function DisputeShieldPage() {
         <div className="mx-auto max-w-7xl px-5 py-16 md:px-8">
           <p className="font-mono text-[10px] tracking-[0.14em] text-[#8E8E93]">PRICING // RECURRING SUBSCRIPTIONS</p>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-[#8E8E93]">
-            Paystack charges in Ghanaian cedis. USD figures are estimates only at GHS 12 per US dollar; your card issuer sets any conversion and foreign-transaction fees.
+            Prices are shown in US dollars. Paystack confirms the final charge before payment; your bank or payment provider may apply currency conversion or fees.
           </p>
           <div className="mt-6 grid gap-4 lg:grid-cols-3">
             {(["founder", "standard", "monthly"] as const).map((planId) => {
@@ -461,8 +461,8 @@ export default function DisputeShieldPage() {
                       <span className="font-mono text-[9px] text-[#8E8E93]">{remaining === null ? "10 TOTAL" : `${remaining} LEFT`}</span>
                     )}
                   </div>
-                  <p className="mt-5 font-mono text-3xl">GHS {plan.amountGhs.toLocaleString("en-GH")}</p>
-                  <p className="mt-2 text-sm text-[#8E8E93]">{plan.intervalLabel} · about US${getUsdEstimate(plan.amountGhs)}</p>
+                  <p className="mt-5 font-mono text-3xl">Approx. US${getUsdEstimate(plan.amountGhs)}</p>
+                  <p className="mt-2 text-sm text-[#8E8E93]">{plan.intervalLabel}</p>
                   <p className="mt-4 min-h-12 text-xs leading-5 text-[#B3B3B8]">{plan.description}</p>
                   <button
                     type="button"
@@ -477,7 +477,7 @@ export default function DisputeShieldPage() {
             })}
           </div>
           <p className="mt-5 text-xs leading-5 text-[#77777F]">
-            Subscriptions renew automatically at the displayed GHS amount. Cancel renewal from the generator after activating your key; no refund is implied by cancellation.
+            Subscriptions renew automatically. Cancel renewal from the generator after activating your key; no refund is implied by cancellation.
           </p>
         </div>
       </section>

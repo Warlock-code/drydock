@@ -22,10 +22,10 @@ export default function TermsPage() {
           <section>
             <h2 className="text-lg font-semibold text-[#FAFAFA]">Subscriptions, payment, and cancellation</h2>
             <p className="mt-2">
-              DisputeShield subscriptions are charged in Ghanaian cedis through Paystack: Founder is GHS 4,800 every six months (limited to ten paid or actively reserved subscriptions), Standard is GHS 5,900 every six months, and Monthly is GHS 1,200 each month. Approximate US-dollar figures on the site use a fixed GHS 12/USD display rate and are estimates only; the actual charge is in GHS and your card issuer determines any conversion or fees.
+              DisputeShield subscription prices are shown in US dollars as estimates. Paystack confirms the final charge before payment, and your bank or payment provider may apply currency conversion or fees. The Founder subscription is limited to ten paid or actively reserved subscriptions.
             </p>
             <p className="mt-2">
-              Subscriptions renew automatically at the displayed GHS amount until cancelled. Use the cancellation control on the DisputeShield page after activating your access key; cancellation stops future renewal, and access remains available through the paid-through date. Cancellation itself does not issue a refund. Contact <a className="text-[#10B981] hover:underline" href="https://x.com/_drydock" target="_blank" rel="noopener noreferrer">@_drydock on X</a> with refund questions or requests.
+              Subscriptions renew automatically until cancelled. Use the cancellation control on the DisputeShield page after activating your access key; cancellation stops future renewal, and access remains available through the paid-through date. Cancellation itself does not issue a refund. Contact <a className="text-[#10B981] hover:underline" href="https://x.com/_drydock" target="_blank" rel="noopener noreferrer">@_drydock on X</a> with refund questions or requests.
             </p>
             <p className="mt-2">
               After Paystack confirms payment, the access key is shown on the checkout return page and stored in that browser. This site does not send access keys by email automatically; keep a copy of the key and contact Drydock if you need help recovering access.
