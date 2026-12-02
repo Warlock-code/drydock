@@ -84,23 +84,56 @@ export function isJsonRecord(value: unknown): value is JsonRecord {
   return isRecord(value);
 }
 
-export function verifyPaystackSignature(rawBody: string, header: string | null) {
-  const secret = cleanEnv(process.env.PAYSTACK_WEBHOOK_SECRET);
-  if (!secret || !header) return false;
+function matchesSha512Signature(expected: Buffer, signature: string) {
+  if (!/^[a-f0-9]{128}$/.test(signature)) return false;
+  const supplied = Buffer.from(signature, "hex");
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+}
 
-  const timestamp = header.match(/(?:^|[;,])\s*t=(\d+)(?:$|[;,])/i)?.[1];
-  const versionedSignatures = [...header.matchAll(/(?:^|[;,])\s*v1=([a-f0-9]{128})(?=$|[;,])/gi)]
-    .map((match) => match[1]);
-  const signatures = versionedSignatures.length > 0
-    ? versionedSignatures
-    : /^[a-f0-9]{128}$/i.test(header.trim()) ? [header.trim()] : [];
-  if (signatures.length === 0) return false;
+export function verifyPaystackSignature(rawBody: Uint8Array, headers: Headers) {
+  const paystackSignature = headers.get("paystack-signature");
+  if (paystackSignature !== null) {
+    const secret = cleanEnv(process.env.PAYSTACK_WEBHOOK_SECRET);
+    if (!secret) return false;
 
-  const signedBody = timestamp ? `${timestamp}.${rawBody}` : rawBody;
-  const expected = createHmac("sha512", secret).update(signedBody).digest();
+    let timestamp: number | null = null;
+    const signatures: string[] = [];
+    for (const part of paystackSignature.split(/[,;]/)) {
+      const separator = part.indexOf("=");
+      if (separator < 0) continue;
 
-  return signatures.some((signature) => {
-    const supplied = Buffer.from(signature, "hex");
-    return supplied.length === expected.length && timingSafeEqual(supplied, expected);
-  });
+      const key = part.slice(0, separator).trim().toLowerCase();
+      const value = part.slice(separator + 1).trim();
+      if (key === "t") {
+        if (timestamp !== null || !/^\d+$/.test(value)) return false;
+        timestamp = Number(value);
+        if (!Number.isSafeInteger(timestamp)) return false;
+      } else if (key === "v1") {
+        const keyIdSeparator = value.indexOf(":");
+        if (keyIdSeparator < 0) continue;
+        const keyId = value.slice(0, keyIdSeparator);
+        const signature = value.slice(keyIdSeparator + 1);
+        if (/^whk_[a-zA-Z0-9_-]+$/.test(keyId) && /^[a-f0-9]{128}$/.test(signature)) {
+          signatures.push(signature);
+        }
+      }
+    }
+
+    if (timestamp === null || signatures.length === 0) return false;
+    if (Math.abs(Math.floor(Date.now() / 1000) - timestamp) > 300) return false;
+
+    const expected = createHmac("sha512", secret)
+      .update(String(timestamp))
+      .update(".")
+      .update(rawBody)
+      .digest();
+    return signatures.some((signature) => matchesSha512Signature(expected, signature));
+  }
+
+  const legacySignature = headers.get("x-paystack-signature");
+  const secretKey = cleanEnv(process.env.PAYSTACK_SECRET_KEY);
+  if (!legacySignature || !secretKey) return false;
+
+  const expected = createHmac("sha512", secretKey).update(rawBody).digest();
+  return matchesSha512Signature(expected, legacySignature.trim());
 }

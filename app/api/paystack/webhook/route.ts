@@ -80,14 +80,14 @@ function getSubscription(data: PaystackWebhookData | PaystackTransaction) {
 }
 
 export async function POST(request: Request) {
-  const rawBody = await request.text();
-  if (!verifyPaystackSignature(rawBody, request.headers.get("x-paystack-signature"))) {
+  const rawBody = Buffer.from(await request.arrayBuffer());
+  if (!verifyPaystackSignature(rawBody, request.headers)) {
     return NextResponse.json({ error: "Invalid webhook signature." }, { status: 401 });
   }
 
   let event: unknown;
   try {
-    event = JSON.parse(rawBody) as unknown;
+    event = JSON.parse(rawBody.toString("utf8")) as unknown;
   } catch {
     return NextResponse.json({ error: "Invalid webhook payload." }, { status: 400 });
   }
