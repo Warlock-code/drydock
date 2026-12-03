@@ -104,6 +104,7 @@ export async function POST(request: Request) {
       method: "POST",
       body: JSON.stringify({
         email,
+        amount,
         currency: "GHS",
         reference,
         plan: planCode,
