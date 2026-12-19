@@ -38,9 +38,9 @@ export default function Navbar() {
 
         <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
-          <Link href="/contact" className="hidden h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold shadow-sm transition theme-action sm:flex">
+          <a href="https://x.com/xfd_obama" target="_blank" rel="noopener noreferrer" className="hidden h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold shadow-sm transition theme-action sm:flex">
             Let’s talk <ArrowUpRight size={15} strokeWidth={1.6} />
-          </Link>
+          </a>
           <button
             type="button"
             className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-surface md:hidden"
@@ -63,9 +63,9 @@ export default function Navbar() {
                   {label}
                 </Link>
               ))}
-              <Link href="/contact" onClick={() => setOpen(false)} className="mt-1 rounded-lg bg-action px-3 py-3 text-sm font-semibold text-action-ink">
+              <a href="https://x.com/xfd_obama" target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="mt-1 rounded-lg bg-action px-3 py-3 text-sm font-semibold text-action-ink">
                 Let’s talk
-              </Link>
+              </a>
             </div>
           </div>
         )}
