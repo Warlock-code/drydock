@@ -34,8 +34,8 @@ export default function Footer() {
           <div>
             <p className="font-mono text-[9px] font-semibold tracking-[0.15em] text-subtle">CONNECT</p>
             <div className="mt-4 flex flex-col items-start gap-3">
-              <Link href="https://x.com/_drydock" target="_blank" rel="noreferrer" className="text-sm text-muted transition hover:text-ink">
-                @_drydock <ArrowUpRight size={13} className="ml-1 inline" />
+              <Link href="https://x.com/xfd_obama" target="_blank" rel="noreferrer" className="text-sm text-muted transition hover:text-ink">
+                xfd_obama <ArrowUpRight size={13} className="ml-1 inline" />
               </Link>
               <Link href="/privacy" className="text-sm text-muted transition hover:text-ink">Privacy</Link>
               <Link href="/terms" className="text-sm text-muted transition hover:text-ink">Terms</Link>

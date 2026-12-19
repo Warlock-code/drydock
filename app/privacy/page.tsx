@@ -35,7 +35,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-lg font-semibold text-ink">Retention and choices</h2>
             <p className="mt-2">
-              Request and access records are retained for service administration and follow-up. There is not currently an automated deletion schedule. To ask about a record or request its deletion, contact <a className="text-accent hover:underline" href="https://x.com/_drydock" target="_blank" rel="noopener noreferrer">@_drydock on X</a>.
+              Request and access records are retained for service administration and follow-up. There is not currently an automated deletion schedule. To ask about a record or request its deletion, contact <a className="text-accent hover:underline" href="https://x.com/xfd_obama" target="_blank" rel="noopener noreferrer">xfd_obama on X</a>.
             </p>
           </section>
 

@@ -94,7 +94,7 @@ export default function DisputeShieldCheckoutPage() {
               </button>
             )}
             <p className="mt-5 text-xs leading-5 text-[#8E8E93]">
-              If your bank shows a charge, do not pay again. Contact <a className="text-[#10B981] hover:underline" href="https://x.com/_drydock" target="_blank" rel="noopener noreferrer">@_drydock on X</a> with your checkout reference.
+              If your bank shows a charge, do not pay again. Contact <a className="text-[#10B981] hover:underline" href="https://x.com/xfd_obama" target="_blank" rel="noopener noreferrer">xfd_obama on X</a> with your checkout reference.
             </p>
           </div>
         )}

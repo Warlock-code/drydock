@@ -25,7 +25,7 @@ export default function TermsPage() {
               DisputeShield subscription prices are displayed in US dollars: Founder is US$399 every six months, Standard is US$499 every six months, and Monthly is US$99 each month. Paystack confirms the final charge before payment, and your bank or payment provider may apply currency conversion or fees. The Founder subscription is limited to ten paid or actively reserved subscriptions.
             </p>
             <p className="mt-2">
-              Subscriptions renew automatically until cancelled. Use the cancellation control on the DisputeShield page after activating your access key; cancellation stops future renewal, and access remains available through the paid-through date. Cancellation itself does not issue a refund. Contact <a className="text-accent hover:underline" href="https://x.com/_drydock" target="_blank" rel="noopener noreferrer">@_drydock on X</a> with refund questions or requests.
+              Subscriptions renew automatically until cancelled. Use the cancellation control on the DisputeShield page after activating your access key; cancellation stops future renewal, and access remains available through the paid-through date. Cancellation itself does not issue a refund. Contact <a className="text-accent hover:underline" href="https://x.com/xfd_obama" target="_blank" rel="noopener noreferrer">xfd_obama on X</a> with refund questions or requests.
             </p>
             <p className="mt-2">
               After Paystack confirms payment, the access key is shown on the checkout return page and stored in that browser. This site does not send access keys by email automatically; keep a copy of the key and contact Drydock if you need help recovering access.
