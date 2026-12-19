@@ -11,9 +11,9 @@ npm run dev
 
 Copy `.env.example` to `.env.local` and replace its placeholders with the server-side Supabase URL, service-role key, admin password, site URL, and Paystack configuration. Set the real `DRYDOCK_ADMIN_PASSWORD` only in untracked `.env.local` and your deployment environment settings—never in `.env.example`. Keep all Paystack and Supabase secrets private; never rename them with a `NEXT_PUBLIC_` prefix or commit real credentials.
 
-## Problem requests
+## Project inquiries
 
-Visitors can propose a problem at `/problem-requests`. Requests are validated by the `/api/problem-requests` route and inserted into the `public.problem_requests` Supabase table. Apply [`supabase/migrations/20261202140000_problem_requests.sql`](./supabase/migrations/20261202140000_problem_requests.sql) to the Supabase project before enabling submissions. The private request inbox is at `/admin/requests`.
+Visitors can send a project inquiry at `/contact`; `/problem-requests` remains available as a compatibility route. Submissions are validated by `/api/problem-requests` and inserted into the `public.problem_requests` Supabase table. Apply [`supabase/migrations/20261202140000_problem_requests.sql`](./supabase/migrations/20261202140000_problem_requests.sql) to the Supabase project before enabling submissions. The private request inbox is at `/admin/requests`.
 
 The database insert uses the service-role key on the server only. If Supabase is not configured or rejects an insert, the form reports that it could not save the request instead of showing a false success.
 
@@ -41,7 +41,7 @@ Custom PDF generation requires an active key checked by the server on every requ
 
 ## Adding products
 
-The public service tracks and offers are defined in [`lib/automation-offers.ts`](./lib/automation-offers.ts) and displayed on the homepage and `/offers`. Prices shown there are the agency offer prices supplied by Drydock.
+The public service tracks and offers are defined in [`lib/automation-offers.ts`](./lib/automation-offers.ts) and displayed on the homepage and `/services` (`/offers` remains available). Agency prices are one-time USD setup fees; first-month API and AI usage is included, with ongoing fees quoted from actual usage. Listed offers target three-day delivery once scope and required access are ready; custom builds may take longer.
 
 DisputeShield product routing and pricing remain separate. The product page is at `/tools/disputeshield`; keep its checkout, access-key, and disclosure flows in sync when changing that product.
 

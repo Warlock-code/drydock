@@ -3,8 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { requestAreas } from "@/lib/automation-offers";
 
-const fieldClass = "mt-2 h-11 w-full rounded-lg border border-[#D5DDD6] bg-white px-4 text-sm text-[#1B2921] outline-none placeholder:text-[#89938B] focus:border-[#52715D]";
-const labelClass = "block text-xs font-medium text-[#36463B]";
+const fieldClass = "mt-2 h-11 w-full rounded-lg border border-line bg-surface px-4 text-sm text-ink outline-none placeholder:text-subtle focus:border-accent";
+const labelClass = "block text-xs font-medium text-ink";
 
 export default function ProblemRequestForm() {
   const [submitting, setSubmitting] = useState(false);
@@ -67,21 +67,21 @@ export default function ProblemRequestForm() {
           maxLength={2000}
           rows={5}
           placeholder="Describe the workflow, how you handle it today, and which tools are involved."
-          className="mt-2 w-full resize-y rounded-lg border border-[#D5DDD6] bg-white px-4 py-3 text-sm leading-6 text-[#1B2921] outline-none placeholder:text-[#89938B] focus:border-[#52715D]"
+          className="mt-2 w-full resize-y rounded-lg border border-line bg-surface px-4 py-3 text-sm leading-6 text-ink outline-none placeholder:text-subtle focus:border-accent"
         />
       </label>
 
       <label className={labelClass}>
-        What offer or budget are you considering?
+        Which offer are you interested in, and what budget should we consider?
         <input
           name="willingnessToPay"
           required
           maxLength={100}
-          placeholder="For example: the $850 lead qualifier offer"
+          placeholder="For example: $850 for the lead qualifier"
           className={fieldClass}
         />
-        <span className="mt-2 block font-normal leading-5 text-[#758178]">
-          A rough amount or the offer you’re interested in is fine.
+        <span className="mt-2 block font-normal leading-5 text-subtle">
+          Agency offer prices are one-time USD setup fees. First-month API and AI usage is included; ongoing fees are quoted from actual usage.
         </span>
       </label>
 
@@ -110,22 +110,22 @@ export default function ProblemRequestForm() {
       </div>
 
       <label className={labelClass}>
-        Anything else we should know? <span className="font-normal text-[#758178]">(optional)</span>
+        Anything else we should know? <span className="font-normal text-subtle">(optional)</span>
         <textarea
           name="details"
           maxLength={2000}
           rows={3}
           placeholder="How often does it happen? What would a good result look like?"
-          className="mt-2 w-full resize-y rounded-lg border border-[#D5DDD6] bg-white px-4 py-3 text-sm leading-6 text-[#1B2921] outline-none placeholder:text-[#89938B] focus:border-[#52715D]"
+          className="mt-2 w-full resize-y rounded-lg border border-line bg-surface px-4 py-3 text-sm leading-6 text-ink outline-none placeholder:text-subtle focus:border-accent"
         />
       </label>
 
-      <p className="text-xs leading-5 text-[#627067]">
+      <p className="text-xs leading-5 text-muted">
         We store this inquiry in Supabase so we can follow up. Please don’t include customer records, payment credentials, or confidential business data.
       </p>
 
       {message && (
-        <p role={error ? "alert" : "status"} aria-live="polite" className={`rounded-lg border p-4 text-sm leading-6 ${error ? "border-red-300 bg-red-50 text-red-800" : "border-[#B8C8BA] bg-[#EDF3EE] text-[#234D37]"}`}>
+        <p role={error ? "alert" : "status"} aria-live="polite" className={`rounded-lg border p-4 text-sm leading-6 ${error ? "theme-error" : "border-line bg-accent-soft text-accent"}`}>
           {message}
         </p>
       )}
@@ -133,7 +133,7 @@ export default function ProblemRequestForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="h-12 rounded-lg bg-[#234D37] px-5 text-sm font-semibold text-white transition hover:bg-[#183D2A] disabled:cursor-wait disabled:opacity-60 sm:w-fit"
+        className="h-12 rounded-lg bg-action px-5 text-sm font-semibold text-action-ink transition hover:bg-action-hover disabled:cursor-wait disabled:opacity-60 sm:w-fit"
       >
         {submitting ? "Sending inquiry..." : "Send project inquiry"}
       </button>

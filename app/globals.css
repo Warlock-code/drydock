@@ -1,13 +1,68 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f7f4;
-  --foreground: #1b2921;
+  color-scheme: light;
+  --page-bg: #f6f7f4;
+  --surface: #ffffff;
+  --surface-alt: #fafbf8;
+  --panel: #eef3ed;
+  --ink: #1b2921;
+  --muted: #627067;
+  --subtle: #829084;
+  --line: #dce5dc;
+  --accent: #315d3e;
+  --accent-soft: #edf3ed;
+  --action: #234d37;
+  --action-ink: #ffffff;
+  --action-hover: #183d2a;
+  --grid-line: rgba(27, 41, 33, 0.035);
+  --hero-glow: rgba(216, 229, 216, 0.62);
+  --error-bg: #fef2f2;
+  --error-border: #fecaca;
+  --error-ink: #991b1b;
+  --background: var(--page-bg);
+  --foreground: var(--ink);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page-bg: #0e1511;
+  --surface: #151f18;
+  --surface-alt: #18231b;
+  --panel: #1c2920;
+  --ink: #edf3ed;
+  --muted: #b0bcb1;
+  --subtle: #87958a;
+  --line: #2b3a2f;
+  --accent: #b7d5b9;
+  --accent-soft: #243328;
+  --action: #c3ddc2;
+  --action-ink: #142017;
+  --action-hover: #d4e8d2;
+  --grid-line: rgba(222, 237, 223, 0.045);
+  --hero-glow: rgba(93, 128, 97, 0.22);
+  --error-bg: #351c1d;
+  --error-border: #713438;
+  --error-ink: #fecaca;
+  --background: var(--page-bg);
+  --foreground: var(--ink);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-action: var(--action);
+  --color-action-ink: var(--action-ink);
+  --color-action-hover: var(--action-hover);
   --font-sans: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Courier New", Courier, monospace;
 }
@@ -21,30 +76,79 @@ body {
   font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 }
 
+.theme-surface { background-color: var(--surface); }
+.theme-surface-alt { background-color: var(--surface-alt); }
+.theme-panel { background-color: var(--panel); }
+.theme-line { border-color: var(--line); }
+.theme-ink { color: var(--ink); }
+.theme-muted { color: var(--muted); }
+.theme-subtle { color: var(--subtle); }
+.theme-accent { color: var(--accent); }
+.theme-accent-soft { background-color: var(--accent-soft); }
+.theme-action {
+  background-color: var(--action);
+  color: var(--action-ink);
+}
+.theme-action:hover { background-color: var(--action-hover); }
+.theme-outline {
+  border-color: var(--line);
+  background-color: var(--surface);
+  color: var(--ink);
+}
+.theme-outline:hover { background-color: var(--surface-alt); }
+
+.theme-toggle {
+  display: inline-flex;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background-color: var(--surface);
+  padding: 0 11px;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.theme-toggle:hover { background-color: var(--surface-alt); }
+
+.theme-header {
+  border-color: var(--line);
+  background-color: color-mix(in srgb, var(--page-bg) 92%, transparent);
+}
+
+.theme-error {
+  border-color: var(--error-border);
+  background-color: var(--error-bg);
+  color: var(--error-ink);
+}
+
 button, input { font: inherit; }
 a { text-decoration: none; }
-::selection { background: #dce8dd; color: #1b2921; }
+::selection { background: var(--accent-soft); color: var(--ink); }
 
 .grid-background {
   background-image:
-    linear-gradient(rgba(27,41,33,0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(27,41,33,0.035) 1px, transparent 1px);
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
 .hero-surface {
-  background-color: #f6f7f4;
+  background-color: var(--page-bg);
   background-image:
-    radial-gradient(ellipse at 82% 48%, rgba(216, 229, 216, 0.62), transparent 34%),
-    radial-gradient(ellipse at 12% 2%, rgba(255, 255, 255, 0.85), transparent 38%);
+    radial-gradient(ellipse at 82% 48%, var(--hero-glow), transparent 34%),
+    radial-gradient(ellipse at 12% 2%, color-mix(in srgb, var(--surface) 85%, transparent), transparent 38%);
 }
 
 .nav-link {
   font-size: 13px;
-  color: #627067;
+  color: var(--muted);
   transition: color 160ms ease;
 }
-.nav-link:hover { color: #1b2921; }
+.nav-link:hover { color: var(--ink); }
 
 html {
   scroll-behavior: smooth;
@@ -62,7 +166,7 @@ textarea:focus-visible,
 select:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid rgba(54, 105, 72, 0.5);
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
   outline-offset: 3px;
 }
 

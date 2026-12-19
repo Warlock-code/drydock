@@ -83,3 +83,13 @@ export const requestAreas = [
   { label: "Boutique Agencies", value: "Agencies" },
   { label: "Other / not sure", value: "Other / not sure" },
 ] as const;
+
+export const integrationGroups = [
+  { name: "CRM & sales", platforms: ["CRMs"] },
+  { name: "E-commerce & support", platforms: ["Shopify", "Klaviyo", "Gorgias"] },
+  { name: "Google Workspace", platforms: ["Google Workspace"] },
+  { name: "Microsoft 365", platforms: ["Microsoft 365"] },
+  { name: "Operations", platforms: ["Airtable", "Notion", "Calendly", "Twilio"] },
+  { name: "Payments & finance", platforms: ["QuickBooks", "Xero"] },
+  { name: "Automation platforms", platforms: ["Zapier", "Make"] },
+];
