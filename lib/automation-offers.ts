@@ -26,7 +26,7 @@ export const automationTracks: AutomationTrack[] = [
     description: "Automations that reduce repetitive store operations and keep customer workflows moving.",
     selectedWork: {
       name: "DisputeShield",
-      description: "Drydock's existing dispute dossier system.",
+      description: "A six-page dispute dossier example built around merchant-provided evidence.",
     },
     offers: [
       {
@@ -56,7 +56,7 @@ export const automationTracks: AutomationTrack[] = [
     description: "AI-assisted lead and delivery workflows built to give small agencies more room to do client work.",
     selectedWork: {
       name: "LeadRun",
-      description: "Drydock's existing agency lead system.",
+      description: "A lead-generation example built for boutique agency workflows.",
     },
     offers: [
       {
