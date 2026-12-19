@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #09090b;
-  --foreground: #fafafa;
+  --background: #f6f7f4;
+  --foreground: #1b2921;
 }
 
 @theme inline {
@@ -23,21 +23,21 @@ body {
 
 button, input { font: inherit; }
 a { text-decoration: none; }
-::selection { background: #fafafa; color: #09090b; }
+::selection { background: #dce8dd; color: #1b2921; }
 
 .grid-background {
   background-image:
-    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    linear-gradient(rgba(27,41,33,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(27,41,33,0.035) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
 .nav-link {
   font-size: 13px;
-  color: #8e8e93;
+  color: #627067;
   transition: color 160ms ease;
 }
-.nav-link:hover { color: #fafafa; }
+.nav-link:hover { color: #1b2921; }
 
 html {
   scroll-behavior: smooth;
@@ -55,6 +55,12 @@ textarea:focus-visible,
 select:focus-visible,
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid rgba(250, 250, 250, 0.38);
+  outline: 2px solid rgba(54, 105, 72, 0.5);
   outline-offset: 3px;
+}
+
+.product-dark {
+  min-height: calc(100vh - 128px);
+  background: #09090b;
+  color: #fafafa;
 }

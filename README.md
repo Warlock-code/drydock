@@ -1,6 +1,6 @@
 # Drydock
 
-Drydock is an independent software studio for focused tools that solve expensive, repetitive business problems. DisputeShield is the first live product.
+Drydock builds AI automations and integrations for Shopify businesses and boutique agencies. Its offers include dispute dossiers, inventory and support workflows, and agency lead and proposal systems. DisputeShield and LeadRun are examples of work already built.
 
 ## Run locally
 
@@ -41,7 +41,9 @@ Custom PDF generation requires an active key checked by the server on every requ
 
 ## Adding products
 
-The homepage portfolio and `/offers` are generated from [`lib/catalog.ts`](./lib/catalog.ts). Add new products there with a unique slug and status, then create the matching product page under `app/tools/<slug>/page.tsx`. Keep products marked `QUEUED` until they are actually available; queued concepts are shown as discovery work, not as live offers.
+The public service tracks and offers are defined in [`lib/automation-offers.ts`](./lib/automation-offers.ts) and displayed on the homepage and `/offers`. Prices shown there are the agency offer prices supplied by Drydock.
+
+DisputeShield product routing and pricing remain separate. The product page is at `/tools/disputeshield`; keep its checkout, access-key, and disclosure flows in sync when changing that product.
 
 ## Checks
 

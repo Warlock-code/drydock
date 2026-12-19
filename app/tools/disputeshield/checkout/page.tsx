@@ -70,7 +70,7 @@ export default function DisputeShieldCheckoutPage() {
   }
 
   return (
-    <main className="grid-background min-h-[calc(100vh-128px)]">
+    <main className="product-dark grid-background">
       <section className="mx-auto max-w-2xl px-5 py-20 md:px-8 md:py-28">
         <p className="font-mono text-[10px] tracking-[0.14em] text-[#10B981]">DISPUTESHIELD // PAYSTACK CHECKOUT</p>
         <h1 className="mt-4 text-3xl font-semibold tracking-tight">Subscription confirmation</h1>

@@ -242,7 +242,7 @@ export default function DisputeShieldPage() {
   }
 
   return (
-    <>
+    <main className="product-dark">
       <section className="grid-background border-b border-[#222226]">
         <div className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-24">
           <div className="flex items-center gap-3">
@@ -483,6 +483,6 @@ export default function DisputeShieldPage() {
       </section>
 
       {checkout && <CheckoutModal open onClose={() => setCheckout(null)} plan={checkout} remaining={remaining} />}
-    </>
+    </main>
   );
 }
